@@ -18,8 +18,8 @@ RUN set -eux; \
         | tar -xz -C /usr/local/bin starship; \
     starship --version
 
-RUN mkdir -p /home/vscode/.config/fish \
-    && chown -R vscode:vscode /home/vscode/.config
+RUN mkdir -p /home/vscode/.config/fish /home/vscode/.cache \
+    && chown -R vscode:vscode /home/vscode/.config /home/vscode/.cache
 
 COPY --chown=vscode:vscode fish/config.fish /home/vscode/.config/fish/config.fish
 COPY --chown=vscode:vscode starship.toml /home/vscode/.config/starship.toml
