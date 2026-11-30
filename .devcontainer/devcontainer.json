@@ -1,0 +1,55 @@
+{
+  "name": "Go Dev",
+  "runArgs": [
+    "--name",
+    "auto-uploader-telegram-dev"
+  ],
+  "build": {
+    "dockerfile": "Containerfile"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/git-lfs:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "golang.go",
+        "editorconfig.editorconfig"
+      ],
+      "settings": {
+        "go.useLanguageServer": true,
+        "go.toolsManagement.autoUpdate": true,
+        "gopls": {
+          "ui.semanticTokens": true
+        },
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+          "source.organizeImports": "explicit"
+        },
+        "terminal.integrated.defaultProfile.linux": "fish",
+        "terminal.integrated.profiles.linux": {
+          "fish": {
+            "path": "/usr/bin/fish",
+            "args": []
+          }
+        }
+      }
+    }
+  },
+  "mounts": [
+    "source=go-mod-cache,target=/go/pkg/mod,type=volume",
+    "source=go-build-cache,target=/home/vscode/.cache/go-build,type=volume"
+  ],
+  "forwardPorts": [
+    10234
+  ],
+  "portsAttributes": {
+    "10234": {
+      "label": "App",
+      "onAutoForward": "notify"
+    }
+  },
+  "remoteUser": "vscode",
+  "postCreateCommand": "git config --local push.autoSetupRemote true"
+}

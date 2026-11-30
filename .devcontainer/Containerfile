@@ -1,0 +1,27 @@
+FROM mcr.microsoft.com/devcontainers/go:2-1.27-trixie
+
+ARG STARSHIP_VERSION=1.27.0
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends fish eza fastfetch \
+    && rm -rf /var/lib/apt/lists/* \
+    && usermod --shell /usr/bin/fish vscode
+
+RUN set -eux; \
+    arch="$(dpkg --print-architecture)"; \
+    case "$arch" in \
+        amd64) starship_arch="x86_64-unknown-linux-gnu" ;; \
+        arm64) starship_arch="aarch64-unknown-linux-musl" ;; \
+        *) echo "Unsupported architecture: $arch" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL "https://github.com/starship/starship/releases/download/v${STARSHIP_VERSION}/starship-${starship_arch}.tar.gz" \
+        | tar -xz -C /usr/local/bin starship; \
+    starship --version
+
+RUN mkdir -p /home/vscode/.config/fish /home/vscode/.cache /home/vscode/.ssh \
+    && chown -R vscode:vscode /home/vscode/.config /home/vscode/.cache /home/vscode/.ssh \
+    && chmod 700 /home/vscode/.ssh
+
+COPY --chown=vscode:vscode fish/config.fish /home/vscode/.config/fish/config.fish
+COPY --chown=vscode:vscode starship.toml /home/vscode/.config/starship.toml
+COPY --chown=vscode:vscode ssh/config /home/vscode/.ssh/config
