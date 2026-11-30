@@ -1,0 +1,11 @@
+FROM mcr.microsoft.com/devcontainers/go:2-1.27-trixie
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends fish eza fastfetch \
+    && rm -rf /var/lib/apt/lists/* \
+    && usermod --shell /usr/bin/fish vscode
+
+RUN mkdir -p /home/vscode/.config/fish \
+    && chown -R vscode:vscode /home/vscode/.config
+
+COPY --chown=vscode:vscode fish/config.fish /home/vscode/.config/fish/config.fish
